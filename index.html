@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр неправильных глаголов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #00d4ff;
+            --accent-glow: rgba(0, 212, 255, 0.5);
+            --success: #00ff88;
+            --success-glow: rgba(0, 255, 136, 0.5);
+            --error: #ff3366;
+            --error-glow: rgba(255, 51, 102, 0.5);
+            --text: #ffffff;
+            --text-muted: #8892a2;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #0f0c29 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .screen {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 32px;
+            transition: all 0.4s ease;
+            transform: translateY(0);
+        }
+
+        .screen.hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .screen.active {
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .progress-top {
+            width: 100%;
+            height: 6px;
+            background: var(--glass-bg);
+            border-radius: 3px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #00ffaa);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .groups-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .group-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .group-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(6px);
+        }
+
+        .group-card.selected {
+            background: rgba(0, 212, 255, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2), inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .group-card.selected .checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: #000;
+            font-size: 14px;
+            font-weight: 800;
+            display: none;
+        }
+
+        .group-card.selected .checkbox::after {
+            display: block;
+        }
+
+        .group-info {
+            flex: 1;
+        }
+
+        .group-name {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 2px;
+            color: var(--text);
+        }
+
+        .group-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0099cc);
+            border: none;
+            box-shadow: 0 6px 20px var(--accent-glow);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #33e0ff, #00aadd);
+            box-shadow: 0 8px 28px var(--accent-glow);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+            padding: 12px 20px;
+            background: var(--glass-bg);
+            border-radius: 12px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .stat-value.correct {
+            color: var(--success);
+            text-shadow: 0 0 10px var(--success-glow);
+        }
+
+        .stat-value.wrong {
+            color: var(--error);
+            text-shadow: 0 0 10px var(--error-glow);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .word-display {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .word-translation {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .word-hint {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--glass-border);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .input-field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 16px rgba(0, 212, 255, 0.25);
+        }
+
+        .input-field.correct {
+            border-color: var(--success);
+            box-shadow: 0 0 16px var(--success-glow);
+            color: var(--success);
+        }
+
+        .input-field.wrong {
+            border-color: var(--error);
+            box-shadow: 0 0 16px var(--error-glow);
+            color: var(--error);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-row .input-group {
+            flex: 1;
+        }
+
+        .btn-check {
+            margin-top: 18px;
+        }
+
+        .btn-check.success {
+            background: linear-gradient(135deg, var(--success), #00cc6a);
+            border: none;
+            box-shadow: 0 4px 20px var(--success-glow);
+            color: #000;
+            animation: pulseGreen 0.5s ease;
+        }
+
+        @keyframes pulseGreen {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .btn-check.wrong {
+            background: linear-gradient(135deg, var(--error), #cc2244);
+            border: none;
+            box-shadow: 0 4px 20px var(--error-glow);
+            color: #fff;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .results-title {
+            font-size: 22px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--success), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-bottom: 24px;
+        }
+
+        .result-stat-value {
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+        .result-stat-value.correct {
+            color: var(--success);
+            text-shadow: 0 0 20px var(--success-glow);
+        }
+
+        .result-stat-value.wrong {
+            color: var(--error);
+            text-shadow: 0 0 20px var(--error-glow);
+        }
+
+        .result-stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .words-list {
+            max-height: 220px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .words-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .words-list::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .words-list::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 2px;
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            background: var(--glass-bg);
+            font-size: 14px;
+        }
+
+        .word-item.correct {
+            border-left: 3px solid var(--success);
+        }
+
+        .word-item.wrong {
+            border-left: 3px solid var(--error);
+        }
+
+        .word-original {
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .word-status {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .word-status.correct {
+            color: var(--success);
+        }
+
+        .word-status.wrong {
+            color: var(--error);
+        }
+
+        .error-box {
+            background: rgba(255, 51, 102, 0.12);
+            border: 1px solid rgba(255, 51, 102, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        .error-title {
+            color: var(--error);
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .error-forms {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-chip {
+            background: linear-gradient(135deg, var(--error), #cc2244);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            margin-top: 14px;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .words-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .word-chip {
+            padding: 10px 8px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .word-chip:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .word-chip.selected {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .word-chip .translate {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .select-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .select-actions .btn {
+            padding: 10px 16px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="selectScreen" class="screen active">
+            <h1 class="title">Неправильные глаголы</h1>
+            <p class="subtitle">Выбери группы для изучения</p>
+            
+            <div class="groups-container">
+                <div class="group-card" data-group="1" onclick="toggleGroup(this)">
+                    <div class="checkbox"></div>
+                    <div class="group-info">
+                        <div class="group-name">Группа 1: V1=V2=V3</div>
+                        <div class="group-desc">cost, cut, let, put, read</div>
+                    </div>
+                </div>
+                <div class="group-card" data-group="2" onclick="toggleGroup(this)">
+                    <div class="checkbox"></div>
+                    <div class="group-info">
+                        <div class="group-name">Группа 2: V2=V3</div>
+                        <div class="group-desc">bring, build, buy, feel...</div>
+                    </div>
+                </div>
+                <div class="group-card" data-group="3" onclick="toggleGroup(this)">
+                    <div class="checkbox"></div>
+                    <div class="group-info">
+                        <div class="group-name">Группа 3: i—a—u</div>
+                        <div class="group-desc">begin, drink, sing, swim</div>
+                    </div>
+                </div>
+                <div class="group-card" data-group="4" onclick="toggleGroup(this)">
+                    <div class="checkbox"></div>
+                    <div class="group-info">
+                        <div class="group-name">Группа 4: Разные формы</div>
+                        <div class="group-desc">be, become, choose...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="goToWordSelect()">Продолжить</button>
+        </div>
+        
+        <div id="wordSelectScreen" class="screen hidden">
+            <h1 class="title">Выбери слова</h1>
+            <p class="subtitle" id="selectedGroupsTitle">Группы: все</p>
+            
+            <div class="words-grid" id="wordsGrid"></div>
+            
+            <div class="select-actions">
+                <button class="btn" onclick="selectAllWords()">Выбрать все</button>
+                <button class="btn" onclick="deselectAllWords()">Снять выбор</button>
+            </div>
+            
+            <button class="btn btn-primary" onclick="startTraining()">Начать тренировку</button>
+            <button class="btn back-btn" onclick="backToSelect()">Назад</button>
+        </div>
+        
+        <div id="trainingScreen" class="screen hidden">
+            <div class="progress-top">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-value correct" id="correctCount">0</div>
+                    <div class="stat-label">Правильно</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value wrong" id="wrongCount">0</div>
+                    <div class="stat-label">Ошибок</div>
+                </div>
+            </div>
+            
+            <div class="word-display">
+                <div class="word-translation" id="wordTranslation">...</div>
+                <div class="word-hint" id="wordHint"></div>
+            </div>
+            
+            <div id="answerArea">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label">V1 (Infinitive)</label>
+                        <input type="text" class="input-field" id="v1Input" placeholder="infinitive" autocomplete="off">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label">V2 (Past Simple)</label>
+                        <input type="text" class="input-field" id="v2Input" placeholder="past simple" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">V3 (Past Participle)</label>
+                        <input type="text" class="input-field" id="v3Input" placeholder="past participle" autocomplete="off">
+                    </div>
+                </div>
+                
+                <button class="btn btn-check" id="checkBtn" onclick="checkAnswer()">Проверить</button>
+            </div>
+            
+            <div id="errorArea" style="display: none;">
+                <div class="error-box">
+                    <div class="error-title">Правильные ответы:</div>
+                    <div class="error-forms" id="correctForms"></div>
+                </div>
+                <button class="btn btn-check" onclick="nextWord()">Следующее слово</button>
+            </div>
+            
+            <button class="btn back-btn" onclick="backToSelect()">Назад к выбору</button>
+        </div>
+        
+        <div id="resultsScreen" class="screen hidden">
+            <h2 class="results-title">Тренировка завершена!</h2>
+            
+            <div class="results-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value correct" id="finalCorrect">0</div>
+                    <div class="result-stat-label">Правильно</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value wrong" id="finalWrong">0</div>
+                    <div class="result-stat-label">Ошибок</div>
+                </div>
+            </div>
+            
+            <div class="words-list" id="wordsList"></div>
+            
+            <button class="btn btn-primary" onclick="restartTraining()">Ещё раз</button>
+            <button class="btn back-btn" onclick="backToSelect()">К выбору групп</button>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(isCorrect) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (isCorrect) {
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.4);
+            } else {
+                oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime + 0.15);
+                oscillator.type = 'sawtooth';
+                gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        const verbsData = {
+            1: [
+                { v1: 'cost', v2: 'cost', v3: 'cost', translate: 'стоить' },
+                { v1: 'cut', v2: 'cut', v3: 'cut', translate: 'резать' },
+                { v1: 'let', v2: 'let', v3: 'let', translate: 'позволять' },
+                { v1: 'put', v2: 'put', v3: 'put', translate: 'класть' },
+                { v1: 'read', v2: 'read', v3: 'read', translate: 'читать' }
+            ],
+            2: [
+                { v1: 'bring', v2: 'brought', v3: 'brought', translate: 'приносить' },
+                { v1: 'build', v2: 'built', v3: 'built', translate: 'строить' },
+                { v1: 'buy', v2: 'bought', v3: 'bought', translate: 'покупать' },
+                { v1: 'feel', v2: 'felt', v3: 'felt', translate: 'чувствовать' },
+                { v1: 'get', v2: 'got', v3: 'got', translate: 'получать' },
+                { v1: 'have', v2: 'had', v3: 'had', translate: 'иметь' },
+                { v1: 'leave', v2: 'left', v3: 'left', translate: 'оставлять, уходить' },
+                { v1: 'make', v2: 'made', v3: 'made', translate: 'делать, создавать' },
+                { v1: 'meet', v2: 'met', v3: 'met', translate: 'встречать' },
+                { v1: 'spend', v2: 'spent', v3: 'spent', translate: 'тратить, проводить время' },
+                { v1: 'tell', v2: 'told', v3: 'told', translate: 'рассказывать' },
+                { v1: 'think', v2: 'thought', v3: 'thought', translate: 'думать' },
+                { v1: 'understand', v2: 'understood', v3: 'understood', translate: 'понимать' }
+            ],
+            3: [
+                { v1: 'begin', v2: 'began', v3: 'begun', translate: 'начинать' },
+                { v1: 'drink', v2: 'drank', v3: 'drunk', translate: 'пить' },
+                { v1: 'sing', v2: 'sang', v3: 'sung', translate: 'петь' },
+                { v1: 'swim', v2: 'swam', v3: 'swum', translate: 'плавать' }
+            ],
+            4: [
+                { v1: 'be', v2: 'was/were', v3: 'been', translate: 'быть' },
+                { v1: 'become', v2: 'became', v3: 'become', translate: 'становиться' },
+                { v1: 'choose', v2: 'chose', v3: 'chosen', translate: 'выбирать' },
+                { v1: 'do', v2: 'did', v3: 'done', translate: 'делать' },
+                { v1: 'eat', v2: 'ate', v3: 'eaten', translate: 'есть, кушать' },
+                { v1: 'go', v2: 'went', v3: 'gone', translate: 'идти, ехать' },
+                { v1: 'know', v2: 'knew', v3: 'known', translate: 'знать' },
+                { v1: 'run', v2: 'ran', v3: 'run', translate: 'бежать' },
+                { v1: 'see', v2: 'saw', v3: 'seen', translate: 'видеть' },
+                { v1: 'speak', v2: 'spoke', v3: 'spoken', translate: 'говорить' },
+                { v1: 'take', v2: 'took', v3: 'taken', translate: 'брать' },
+                { v1: 'write', v2: 'wrote', v3: 'written', translate: 'писать' }
+            ]
+        };
+
+        let selectedGroups = new Set();
+        let currentWords = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let results = [];
+        let isAnswered = false;
+
+        function toggleGroup(element) {
+            const groupNum = element.dataset.group;
+            if (selectedGroups.has(groupNum)) {
+                selectedGroups.delete(groupNum);
+                element.classList.remove('selected');
+            } else {
+                selectedGroups.add(groupNum);
+                element.classList.add('selected');
+            }
+        }
+
+        function startTraining() {
+            let wordsToTrain = [];
+            
+            if (selectedWords.size > 0) {
+                selectedWords.forEach(index => {
+                    wordsToTrain.push(currentWords[index]);
+                });
+            } else {
+                wordsToTrain = [...currentWords];
+            }
+            
+            if (wordsToTrain.length === 0) {
+                return;
+            }
+            
+            shuffleArray(wordsToTrain);
+            currentWords = wordsToTrain;
+            
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            results = [];
+            
+            showScreen('trainingScreen');
+            showWord();
+        }
+
+        function showScreen(screenId) {
+            const screens = ['selectScreen', 'wordSelectScreen', 'trainingScreen', 'resultsScreen'];
+            screens.forEach(s => {
+                document.getElementById(s).classList.add('hidden');
+                document.getElementById(s).classList.remove('active');
+            });
+            
+            const activeScreen = document.getElementById(screenId);
+            setTimeout(() => {
+                activeScreen.classList.remove('hidden');
+                activeScreen.classList.add('active');
+            }, 10);
+        }
+
+        let selectedWords = new Set();
+
+        function goToWordSelect() {
+            let allGroups = ['1', '2', '3', '4'];
+            
+            if (selectedGroups.size > 0) {
+                allGroups = Array.from(selectedGroups);
+            }
+            
+            currentWords = [];
+            allGroups.forEach(g => {
+                currentWords = currentWords.concat(verbsData[g]);
+            });
+            
+            let groupNames = {1:'V1=V2=V3',2:'V2=V3',3:'i—a—u',4:'Разные'};
+            let titles = allGroups.map(g => groupNames[g]).join(', ');
+            document.getElementById('selectedGroupsTitle').textContent = 'Группы: ' + titles;
+            
+            renderWordGrid();
+            showScreen('wordSelectScreen');
+        }
+
+        function renderWordGrid() {
+            const grid = document.getElementById('wordsGrid');
+            grid.innerHTML = '';
+            
+            currentWords.forEach((word, index) => {
+                const chip = document.createElement('div');
+                chip.className = `word-chip ${selectedWords.has(index) ? 'selected' : ''}`;
+                chip.onclick = () => toggleWord(index, chip);
+                chip.innerHTML = `
+                    ${word.v1}
+                    <span class="translate">${word.translate}</span>
+                `;
+                grid.appendChild(chip);
+            });
+        }
+
+        function toggleWord(index, element) {
+            if (selectedWords.has(index)) {
+                selectedWords.delete(index);
+                element.classList.remove('selected');
+            } else {
+                selectedWords.add(index);
+                element.classList.add('selected');
+            }
+        }
+
+        function selectAllWords() {
+            currentWords.forEach((_, i) => selectedWords.add(i));
+            renderWordGrid();
+        }
+
+        function deselectAllWords() {
+            selectedWords.clear();
+            renderWordGrid();
+        }
+
+        function updateProgress() {
+            const percent = currentWords.length > 0 ? (currentIndex / currentWords.length) * 100 : 0;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function showWord() {
+            if (currentIndex >= currentWords.length) {
+                showResults();
+                return;
+            }
+            
+            isAnswered = false;
+            updateProgress();
+            
+            document.getElementById('wordTranslation').textContent = currentWords[currentIndex].translate;
+            document.getElementById('wordHint').textContent = `(${currentIndex + 1} из ${currentWords.length})`;
+            
+            document.getElementById('v1Input').value = '';
+            document.getElementById('v2Input').value = '';
+            document.getElementById('v3Input').value = '';
+            
+            document.getElementById('v1Input').classList.remove('correct', 'wrong');
+            document.getElementById('v2Input').classList.remove('correct', 'wrong');
+            document.getElementById('v3Input').classList.remove('correct', 'wrong');
+            
+            document.getElementById('answerArea').style.display = 'block';
+            document.getElementById('errorArea').style.display = 'none';
+            
+            document.getElementById('checkBtn').textContent = 'Проверить';
+            document.getElementById('checkBtn').className = 'btn btn-check';
+            
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('wrongCount').textContent = wrongCount;
+            
+            setTimeout(() => {
+                document.getElementById('v1Input').focus();
+            }, 100);
+        }
+
+        function checkAnswer() {
+            if (isAnswered) {
+                nextWord();
+                return;
+            }
+            
+            const word = currentWords[currentIndex];
+            const v1Answer = document.getElementById('v1Input').value.trim().toLowerCase();
+            const v2Answer = document.getElementById('v2Input').value.trim().toLowerCase();
+            const v3Answer = document.getElementById('v3Input').value.trim().toLowerCase();
+            
+            const v1Correct = v1Answer === word.v1.toLowerCase();
+            const v2Correct = word.v2.includes('/') ? 
+                word.v2.split('/').some(v => v.trim().toLowerCase() === v2Answer) :
+                v2Answer === word.v2.toLowerCase();
+            const v3Correct = v3Answer === word.v3.toLowerCase();
+            
+            document.getElementById('v1Input').value = word.v1;
+            document.getElementById('v2Input').value = word.v2;
+            document.getElementById('v3Input').value = word.v3;
+            
+            const checkBtn = document.getElementById('checkBtn');
+            
+            if (v1Correct && v2Correct && v3Correct) {
+                correctCount++;
+                results.push({ word: word, correct: true });
+                playSound(true);
+                
+                document.getElementById('v1Input').classList.add('correct');
+                document.getElementById('v2Input').classList.add('correct');
+                document.getElementById('v3Input').classList.add('correct');
+                
+                checkBtn.textContent = 'Верно! →';
+                checkBtn.classList.add('success');
+                
+                isAnswered = true;
+            } else {
+                wrongCount++;
+                results.push({ word: word, correct: false });
+                playSound(false);
+                
+                document.getElementById('v1Input').classList.add('wrong');
+                document.getElementById('v2Input').classList.add('wrong');
+                document.getElementById('v3Input').classList.add('wrong');
+                
+                checkBtn.textContent = 'Неверно';
+                checkBtn.classList.add('wrong');
+                
+                document.getElementById('answerArea').style.display = 'none';
+                document.getElementById('correctForms').innerHTML = 
+                    `<span class="form-chip">${word.v1}</span>
+                     <span class="form-chip">${word.v2}</span>
+                     <span class="form-chip">${word.v3}</span>`;
+                document.getElementById('errorArea').style.display = 'block';
+                
+                isAnswered = true;
+            }
+            
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('wrongCount').textContent = wrongCount;
+        }
+
+        function nextWord() {
+            currentIndex++;
+            showWord();
+        }
+
+        function showResults() {
+            updateProgress();
+            showScreen('resultsScreen');
+            
+            document.getElementById('finalCorrect').textContent = correctCount;
+            document.getElementById('finalWrong').textContent = wrongCount;
+            
+            const wordsList = document.getElementById('wordsList');
+            wordsList.innerHTML = '';
+            
+            results.forEach(r => {
+                const item = document.createElement('div');
+                item.className = `word-item ${r.correct ? 'correct' : 'wrong'}`;
+                item.innerHTML = `
+                    <span class="word-original">${r.word.v1}</span>
+                    <span class="word-status ${r.correct ? 'correct' : 'wrong'}">${r.correct ? '✓' : '✗'}</span>
+                `;
+                wordsList.appendChild(item);
+            });
+        }
+
+        function restartTraining() {
+            startTraining();
+        }
+
+        function backToSelect() {
+            selectedWords.clear();
+            showScreen('selectScreen');
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        document.getElementById('v1Input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('v2Input').focus();
+            }
+        });
+
+        document.getElementById('v2Input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('v3Input').focus();
+            }
+        });
+
+        document.getElementById('v3Input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
